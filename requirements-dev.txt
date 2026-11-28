@@ -1,5 +1,5 @@
-coverage==7.17.4
-cython==3.3.1
+coverage==7.17.5
+cython==3.3.2
 line_profiler==5.1.0
 django-debug-toolbar==8.0.0
 django-debug-toolbar-line-profiling==0.8.1
