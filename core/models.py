@@ -7,7 +7,7 @@ from django.contrib.auth import get_user_model
 from django.core import serializers
 from django.core.cache import cache
 from django.core.exceptions import ValidationError
-from django.db import models
+from django.db import models, transaction
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.html import format_html
@@ -176,15 +176,16 @@ class FriendshipRequest(models.Model):
 
     def accept(self):
         """Accept this friendship request."""
-        Friend.objects.create(from_user=self.from_user, to_user=self.to_user)
-        Friend.objects.create(from_user=self.to_user, to_user=self.from_user)
+        with transaction.atomic():
+            Friend.objects.create(from_user=self.from_user, to_user=self.to_user)
+            Friend.objects.create(from_user=self.to_user, to_user=self.from_user)
 
-        self.delete()
+            self.delete()
 
-        # Delete any reverse requests
-        FriendshipRequest.objects.filter(
-            from_user=self.to_user, to_user=self.from_user
-        ).delete()
+            # Delete any reverse requests
+            FriendshipRequest.objects.filter(
+                from_user=self.to_user, to_user=self.from_user
+            ).delete()
 
     def reject(self):
         """Reject this friendship request."""

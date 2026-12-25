@@ -16,9 +16,8 @@ class WsUsers(JsonWebsocketConsumer):
         self.send_json(Profile.get_online_users())
 
     def disconnect(self, code):
-        """Remove from 'users' group and close the webSocket."""
+        """Remove from 'users' group."""
         async_to_sync(self.channel_layer.group_discard)("users", self.channel_name)
-        self.close()
 
     def users_update(self, message):
         """User binding."""
@@ -53,11 +52,10 @@ class WsThread(JsonWebsocketConsumer):
         super().connect()
 
     def disconnect(self, code):
-        """Remove from specific 'thread' group and close the webSocket."""
+        """Remove from specific 'thread' group."""
         async_to_sync(self.channel_layer.group_discard)(
             "thread-{}".format(str(self.thread_id)), self.channel_name
         )
-        self.close()
 
     def receive_json(self, content, **kwargs):
         if "text" in content:
@@ -70,9 +68,11 @@ class WsThread(JsonWebsocketConsumer):
                 message.lang, _ = langid.classify(message.text)
                 message.save()
 
-                # Create unread thread for each user in thread,
+                # Create unread thread for each other user in thread,
                 # we will delete it latter.
                 for user in message.thread.users.all():
+                    if user == message.user:
+                        continue
                     if user.username == "ChatGPT":
                         chat_gpt_response.delay(self.thread_id)
                     else:

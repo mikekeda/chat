@@ -267,8 +267,6 @@ USE_X_FORWARDED_HOST = True
 STATIC_ROOT = "/home/debian/sites/cdn/chat"
 
 STATIC_URL = "/static/"
-if DEBUG:
-    STATIC_URL = "/static/"
 
 STATICFILES_DIRS = (("", os.path.join(BASE_DIR, "static")),)
 
